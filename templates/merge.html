@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌲 表格合并 - ZZ-Jie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest-deep: #1a472a;
+            --forest-medium: #2d5a3f;
+            --forest-light: #4a7c59;
+            --forest-pale: #8fbc8f;
+            --sun-gold: #f4a460;
+            --sun-warm: #ffa726;
+            --sun-light: #ffe082;
+            --sky-soft: #e8f5e9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', 'Noto Serif SC', sans-serif;
+            background: linear-gradient(180deg, #e8f5e9 0%, #c8e6c9 30%, #a5d6a7 60%, #81c784 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: 120px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 20%, rgba(255, 235, 150, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 30%, rgba(255, 183, 100, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: sunRays 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes sunRays {
+            0% { opacity: 0.7; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 35px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(26, 71, 42, 0.15);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(26, 71, 42, 0.2);
+        }
+
+        .header h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 28px;
+            color: var(--forest-deep);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 
+                0 20px 60px rgba(26, 71, 42, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            margin-bottom: 25px;
+            animation: fadeInUp 0.6s ease-out backwards;
+            animation-delay: 0.1s;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+
+
+        .section-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 18px;
+            color: var(--forest-deep);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title span { font-size: 22px; }
+
+        .files-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .files-grid .file-card {
+            flex: 1;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        .files-grid .add-file-card {
+            flex: 1;
+            min-width: 280px;
+            max-width: 100%;
+            order: 9999;
+        }
+
+        #uploadedFilesContainer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        #uploadedFilesContainer .file-card {
+            flex: 1;
+            min-width: 280px;
+            max-width: calc(50% - 10px);
+        }
+
+        .file-card {
+            background: linear-gradient(135deg, var(--sky-soft) 0%, rgba(197, 225, 180, 0.3) 100%);
+            border: 2px dashed var(--forest-pale);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .file-card:hover {
+            border-color: var(--forest-light);
+            transform: translateY(-2px);
+        }
+
+        .file-card.has-file {
+            border-style: solid;
+            border-color: var(--forest-light);
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .file-card h3 {
+            color: var(--forest-deep);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .upload-area {
+            padding: 30px;
+            border: 2px dashed var(--forest-pale);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-area:hover { border-color: var(--forest-light); }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon { font-size: 36px; margin-bottom: 10px; }
+
+        .upload-text {
+            color: var(--forest-medium);
+            font-size: 14px;
+        }
+
+        .upload-text strong { color: var(--forest-deep); }
+
+        .file-info-box {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--forest-deep);
+            font-size: 13px;
+            word-break: break-all;
+            flex: 1;
+            text-align: left;
+        }
+
+        .btn-preview {
+            background: linear-gradient(135deg, var(--forest-medium), var(--forest-deep));
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-preview:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(26, 71, 42, 0.3);
+        }
+
+        .btn-remove {
+            background: #e57373;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-remove:hover { background: #d32f2f; }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--forest-medium);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .join-columns-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group { position: relative; }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: var(--forest-deep);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--forest-deep);
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: var(--forest-light);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(74, 124, 89, 0.1);
+        }
+
+        .btn-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--forest-medium) 0%, var(--forest-deep) 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(26, 71, 42, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(26, 71, 42, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--sun-gold) 0%, var(--sun-warm) 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(244, 164, 96, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(244, 164, 96, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #81c784 0%, var(--forest-light) 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(129, 199, 132, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(129, 199, 132, 0.4);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .export-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .export-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .export-modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .export-modal-content {
+            position: relative;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .export-modal.active .export-modal-content {
+            transform: scale(1);
+        }
+
+        .export-modal-content h3 {
+            color: var(--forest-deep);
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .export-modal-content p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .export-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .export-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            color: var(--forest-deep);
+        }
+
+        .export-option:hover {
+            border-color: var(--forest-light);
+            background: rgba(74, 124, 89, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 124, 89, 0.15);
+        }
+
+        .export-icon {
+            font-size: 24px;
+        }
+
+        .export-label {
+            font-weight: 500;
+        }
+
+        .preview-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .preview-section.active { display: block; }
+
+        .preview-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--forest-deep);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--forest-medium);
+            margin-top: 4px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .preview-table th {
+            background: linear-gradient(135deg, var(--forest-medium), var(--forest-deep));
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+
+        .preview-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .preview-table tr:nth-child(even) { background: #f8f9fa; }
+        .preview-table tr:hover { background: rgba(74, 124, 89, 0.08); }
+
+        .field-selector {
+            margin-top: 25px;
+        }
+
+        .fields-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .field-group {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .field-group.file1 {
+            border-color: var(--forest-light);
+        }
+
+        .field-group.file2 {
+            border-color: var(--sun-gold);
+        }
+
+        .field-group h4 {
+            font-size: 14px;
+            color: var(--forest-deep);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-group.file1 h4::before {
+            content: '📊';
+        }
+
+        .field-group.file2 h4::before {
+            content: '📋';
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .field-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .field-item:hover {
+            border-color: var(--forest-light);
+            background: var(--sky-soft);
+        }
+
+        .field-item.selected {
+            border-color: var(--forest-deep);
+            background: linear-gradient(135deg, var(--sky-soft), rgba(197, 225, 180, 0.5));
+        }
+
+        .field-item input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: var(--forest-deep);
+        }
+
+        .field-item label {
+            cursor: pointer;
+            flex: 1;
+            color: var(--forest-deep);
+            word-break: break-all;
+        }
+
+        .flash {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .flash.success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #b2dba1;
+        }
+
+        .flash.danger {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 1px solid #f0b8b8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active { display: flex; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 95%;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--forest-medium), var(--forest-deep));
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 18px;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            max-height: calc(85vh - 70px);
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-overlay.active { display: flex; }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e0e0e0;
+            border-top-color: var(--forest-light);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .align-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px dashed var(--forest-pale);
+        }
+
+        .align-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .align-row select {
+            flex: 1;
+            min-width: 150px;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--forest-deep);
+        }
+
+        .align-row select:focus {
+            border-color: var(--forest-light);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(74, 124, 89, 0.1);
+        }
+
+        .align-row .btn-remove-align {
+            background: #e57373;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #leaf-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .leaf-control {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .leaf-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .leaf-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 15px 20px;
+            box-shadow: 0 -5px 30px rgba(26, 71, 42, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            z-index: 500;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-glass {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: var(--forest-deep);
+            transition: all 0.3s ease;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.35);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-glass.primary {
+            background: rgba(45, 90, 63, 0.8);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .btn-glass.primary:hover {
+            background: rgba(26, 71, 42, 0.9);
+        }
+
+        .btn-glass.secondary {
+            background: rgba(244, 164, 96, 0.8);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .btn-glass.secondary:hover {
+            background: rgba(255, 167, 38, 0.9);
+        }
+
+        .btn-glass:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .footer-bar .btn-row {
+            margin: 0;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .format-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--forest-pale);
+        }
+
+        .format-rule-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .format-rule-row select,
+        .format-rule-row input {
+            padding: 10px 14px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--forest-deep);
+            min-width: 150px;
+        }
+
+        .format-rule-row select:focus,
+        .format-rule-row input:focus {
+            outline: none;
+            border-color: var(--forest-light);
+        }
+
+        .btn-remove-format {
+            padding: 10px 14px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-remove-format:hover {
+            background: #ff5252;
+        }
+
+        .mode-option:hover {
+            transform: translateY(-2px);
+            border-color: var(--forest-light);
+            box-shadow: 0 6px 20px rgba(74, 124, 89, 0.15);
+        }
+
+        .mode-option.selected {
+            border-color: var(--forest-deep);
+            background: rgba(74, 124, 89, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .join-columns-grid { grid-template-columns: 1fr; }
+            .files-grid { grid-template-columns: 1fr; }
+            .fields-container { grid-template-columns: 1fr; }
+            .align-row { flex-direction: column; }
+            .align-row select { width: 100%; }
+            .format-rule-row { flex-direction: column; }
+            .format-rule-row select,
+            .format-rule-row input { width: 100%; min-width: auto; }
+        }
+        
+        @media (min-width: 769px) and (max-width: 1200px) {
+            .join-columns-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #4a7c59, #2d5a3f);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 14px;
+            z-index: 10000;
+            animation: toast-in 0.3s ease-out;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .toast-notification.privacy {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+        }
+        @keyframes toast-in {
+            from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+        @keyframes toast-out {
+            from { transform: translateX(-50%) translateY(0); opacity: 1; }
+            to { transform: translateX(-50%) translateY(-100px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="leaf-canvas"></canvas>
+    
+    <div class="leaf-control">
+        <button id="leaf-toggle" class="leaf-btn" title="暂停/继续落叶动画">🍂</button>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <a href="/" class="back-btn">←</a>
+            <h1 id="secret-h1" style="cursor: pointer;">🌲 表格合并</h1>
+        </header>
+        
+        <div id="secret-menu" style="display: none; position: fixed; top: 80px; right: 50%; transform: translateX(50%); background: rgba(255,255,255,0.98); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); padding: 10px; z-index: 1000;">
+            <button id="secret-default" style="display: block; width: 120px; padding: 10px 15px; margin: 5px 0; border: none; border-radius: 8px; background: linear-gradient(135deg, #4a7c59, #2d5a3f); color: white; font-size: 14px; cursor: pointer; transition: all 0.2s;">默认版</button>
+            <button id="secret-privacy" style="display: block; width: 120px; padding: 10px 15px; margin: 5px 0; border: none; border-radius: 8px; background: linear-gradient(135deg, #ff6b6b, #ee5a5a); color: white; font-size: 14px; cursor: pointer; transition: all 0.2s;">隐私版</button>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2 class="section-title"><span>📁</span> 上传表格文件（至少2个）</h2>
+            <div class="files-grid" id="filesGrid">
+                <div class="file-card add-file-card">
+                    <h3>➕ 添加文件</h3>
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" accept=".csv,.xlsx,.xls" multiple onchange="handleFileUpload(this)">
+                        <div class="upload-icon">📤</div>
+                        <div class="upload-text"><strong>点击或拖拽上传（支持多选）</strong></div>
+                    </div>
+                </div>
+            </div>
+            <div id="uploadedFilesContainer"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><span>🔀</span> 合并模式</h2>
+            <div class="merge-mode-selector" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                <div class="mode-option" data-mode="join" onclick="selectMergeMode('join')" style="flex: 1; min-width: 200px; padding: 20px; border: 2px solid rgba(255,255,255,0.5); border-radius: 16px; background: rgba(255,255,255,0.3); cursor: pointer; text-align: center; transition: all 0.3s ease;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">🔗</div>
+                    <div style="font-weight: 600; color: var(--forest-deep); font-size: 16px;">关联合并</div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">基于相同字段横向关联</div>
+                </div>
+                <div class="mode-option" data-mode="concatenate" onclick="selectMergeMode('concatenate')" style="flex: 1; min-width: 200px; padding: 20px; border: 2px solid rgba(255,255,255,0.5); border-radius: 16px; background: rgba(255,255,255,0.3); cursor: pointer; text-align: center; transition: all 0.3s ease;">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📋</div>
+                    <div style="font-weight: 600; color: var(--forest-deep); font-size: 16px;">文件拼接</div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">按指定字段纵向拼接</div>
+                </div>
+            </div>
+            
+            <div id="joinConfigSection">
+            <div id="joinColumnsContainer" style="margin-bottom: 20px;">
+                <h3 class="section-title" style="font-size: 16px;"><span>🔗</span> 连接列设置</h3>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">请为每个文件指定连接列（用于表之间的关联）</p>
+                <div id="joinColumnsRows" class="join-columns-grid"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>连接类型</label>
+                    <select id="joinType">
+                        <option value="inner">内连接 (Inner Join)</option>
+                        <option value="left">左连接 (Left Join)</option>
+                        <option value="right">右连接 (Right Join)</option>
+                        <option value="outer">全连接 (Outer Join)</option>
+                    </select>
+                </div>
+            </div>
+            </div>
+
+            <div id="concatConfigSection" style="display: none;">
+                <h3 class="section-title" style="font-size: 16px;"><span>📋</span> 文件拼接设置</h3>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">选择排序字段，所有表格将按此字段排序后纵向拼接（可选）</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>排序字段</label>
+                        <select id="timeColumn" onchange="handleTimeColumnChange()">
+                            <option value="">不排序（仅基础拼接）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>排序方向</label>
+                        <select id="timeOrder">
+                            <option value="asc">升序 ↑</option>
+                            <option value="desc">降序 ↓</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>是否时间字段</label>
+                        <select id="isTimeColumn">
+                            <option value="false">否（普通字段）</option>
+                            <option value="true">是（时间字段）</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="autoDetectHint" style="padding: 12px 15px; background: rgba(74, 124, 89, 0.1); border-radius: 10px; margin-top: 10px; display: none;">
+                    <span style="color: var(--forest-medium); font-size: 13px;">💡 提示：系统已自动检测到常见时间字段，您可以手动修改选择</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title"><span>👁</span> 合并预览</h2>
+            <div class="preview-section" id="previewSection">
+                <div class="preview-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="previewRows">-</div>
+                        <div class="stat-label">合并后行数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="previewCols">-</div>
+                        <div class="stat-label">合并后列数</div>
+                    </div>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table class="preview-table">
+                        <thead id="previewHead"></thead>
+                        <tbody id="previewBody"></tbody>
+                    </table>
+                </div>
+                
+                <div class="format-section" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <h3 class="section-title" style="font-size: 16px;"><span>🎨</span> 格式统一设置</h3>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 15px;">对合并后的字段进行格式统一处理</p>
+                    
+                    <div id="formatRulesContainer">
+                        <div class="format-rule-row">
+                            <select class="format-col" placeholder="选择字段">
+                                <option value="">选择字段</option>
+                            </select>
+                            <select class="format-type" onchange="handleFormatTypeChange(this)">
+                                <option value="">选择处理类型</option>
+                                <option value="date">日期格式化</option>
+                                <option value="decimal">小数精度</option>
+                                <option value="trim">去除空格</option>
+                            </select>
+                            <div class="format-options" style="display: none;">
+                                <select class="date-format-select" style="display: none;" onchange="handleFormatOptionChange()">
+                                    <option value="%Y-%m-%d %H:%M:%S">2024-01-01 18:43:01（完整时间）</option>
+                                    <option value="%Y-%m-%d">2024-01-01（年-月-日）</option>
+                                    <option value="%Y/%m/%d">2024/01/01（年/月/日）</option>
+                                    <option value="%Y.%m.%d">2024.01.01（年.月.日）</option>
+                                    <option value="%Y年%m月%d日">2024年01月01日（中文格式）</option>
+                                    <option value="%Y年%m月%d日 %H时%M分%S秒">2024年01月01日 18时43分01秒（完整中文）</option>
+                                    <option value="%d/%m/%Y">01/01/2024（日/月/年）</option>
+                                    <option value="%m/%d/%Y">01/01/2024（月/日/年）</option>
+                                    <option value="%Y%m%d">20240101（纯数字）</option>
+                                    <option value="%Y%m%d%H%M%S">20240101184301（时间戳）</option>
+                                </select>
+                                <input type="number" class="decimal-precision" min="0" max="10" placeholder="精度(0-10)" style="display: none;" onchange="handleFormatOptionChange()">
+                            </div>
+                            <button type="button" class="btn-remove-format" onclick="removeFormatRule(this)" style="display: none;">×</button>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="addFormatRule()" style="margin-top: 10px;">
+                        ➕ 添加格式规则
+                    </button>
+                </div>
+                
+                <div class="field-selector">
+                    <h3 style="font-size: 15px; color: var(--forest-deep); margin-bottom: 15px;">✨ 选择要导出的字段（默认全部）</h3>
+                    <div class="fields-container" id="fieldsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bar">
+        <div class="btn-row">
+            <button type="button" class="btn btn-glass secondary" id="previewBtn" onclick="generateMergePreview()" disabled>
+                👁 生成预览
+            </button>
+            <button type="button" class="btn btn-glass primary" id="exportBtn" onclick="exportResult()" disabled>
+                🌿 导出合并结果
+            </button>
+        </div>
+    </div>
+
+    <div class="modal" id="filePreviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">文件预览</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="modalRows">-</div>
+                        <div class="stat-label">行数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="modalCols">-</div>
+                        <div class="stat-label">列数</div>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="preview-table">
+                        <thead id="modalHead"></thead>
+                        <tbody id="modalBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const fileData = {};
+        let mergePreviewData = null;
+        let allColumns = {};
+        let realtimeUpdateTimeout = null;
+        let formatChangeTimeout = null;
+        let currentMergeMode = 'join';
+        const commonTimeKeywords = ['时间', '日期', 'date', 'time', 'datetime', 'timestamp', '日', '月', '年'];
+
+        const fileIcons = ['📊', '📋', '📈', '📉', '📁', '🗂️', '📄', '📑'];
+        const fileColors = [
+            { border: '#4a7c59', bg: 'rgba(74, 124, 89, 0.1)' },
+            { border: '#f4a460', bg: 'rgba(244, 164, 96, 0.1)' },
+            { border: '#64b5f6', bg: 'rgba(100, 181, 246, 0.1)' },
+            { border: '#ba68c8', bg: 'rgba(186, 104, 200, 0.1)' },
+            { border: '#4db6ac', bg: 'rgba(77, 182, 172, 0.1)' },
+            { border: '#ffa726', bg: 'rgba(255, 167, 38, 0.1)' },
+            { border: '#ef5350', bg: 'rgba(239, 83, 80, 0.1)' },
+            { border: '#7e57c2', bg: 'rgba(126, 87, 194, 0.1)' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            fileData = {};
+            allColumns = {};
+            
+            fetch('/clear_session', { method: 'POST' })
+            .then(() => {
+                console.log('Session and local state cleared');
+                updateModeUI('join');
+            })
+            .catch(() => console.log('Session clear failed'));
+        });
+
+        function selectMergeMode(mode) {
+            currentMergeMode = mode;
+            updateModeUI(mode);
+        }
+
+        function updateModeUI(mode) {
+            document.querySelectorAll('.mode-option').forEach(el => {
+                const isSelected = el.dataset.mode === mode;
+                el.style.borderColor = isSelected ? 'var(--forest-light)' : 'rgba(255,255,255,0.5)';
+                el.style.background = isSelected ? 'rgba(74, 124, 89, 0.15)' : 'rgba(255,255,255,0.3)';
+                el.style.boxShadow = isSelected ? '0 4px 15px rgba(74, 124, 89, 0.2)' : 'none';
+            });
+            
+            document.getElementById('joinConfigSection').style.display = mode === 'join' ? 'block' : 'none';
+            document.getElementById('concatConfigSection').style.display = mode === 'concatenate' ? 'block' : 'none';
+            
+            if (mode === 'join') {
+                document.getElementById('previewBtn').textContent = '👁 生成预览';
+                document.getElementById('exportBtn').innerHTML = '🌿 导出合并结果';
+            } else {
+                document.getElementById('previewBtn').textContent = '👁 生成拼接预览';
+                document.getElementById('exportBtn').innerHTML = '📋 导出拼接结果';
+            }
+        }
+
+        function detectTimeColumn() {
+            const allCols = Object.values(allColumns).flat();
+            const uniqueCols = [...new Set(allCols)];
+            
+            let detectedCol = null;
+            let maxScore = 0;
+            
+            for (const col of uniqueCols) {
+                let score = 0;
+                const colLower = col.toLowerCase();
+                
+                for (const keyword of commonTimeKeywords) {
+                    if (colLower.includes(keyword.toLowerCase())) {
+                        score += 10;
+                        if (colLower === keyword.toLowerCase()) {
+                            score += 20;
+                        }
+                    }
+                }
+                
+                if (score > maxScore) {
+                    maxScore = score;
+                    detectedCol = col;
+                }
+            }
+            
+            return detectedCol;
+        }
+
+        function updateTimeColumnSelect() {
+            const allCols = Object.values(allColumns).flat();
+            const uniqueCols = [...new Set(allCols)];
+            const select = document.getElementById('timeColumn');
+            
+            select.innerHTML = '<option value="">选择时间字段</option>';
+            uniqueCols.forEach(col => {
+                select.innerHTML += `<option value="${col}">${col}</option>`;
+            });
+            
+            const detected = detectTimeColumn();
+            if (detected) {
+                select.value = detected;
+                document.getElementById('autoDetectHint').style.display = 'block';
+            } else {
+                document.getElementById('autoDetectHint').style.display = 'none';
+            }
+        }
+
+        function handleTimeColumnChange() {
+            document.getElementById('autoDetectHint').style.display = 'none';
+        }
+
+        function handleFileUpload(input) {
+            const files = Array.from(input.files);
+            if (!files.length) return;
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            let uploadedCount = 0;
+            
+            files.forEach((file, index) => {
+                setTimeout(() => {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('action', 'add_file');
+
+                    fetch('/merge', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        console.log('Upload response:', data);
+                        if (data.success) {
+                            fileData[data.file_id] = data;
+                            allColumns[data.file_id] = data.columns;
+                            
+                            addFileCard(data.file_id, data);
+                            addJoinColumnSelect(data.file_id, data.columns);
+                            updateAlignColumnSelects();
+                            updateFormatColumnSelects();
+                            updateTimeColumnSelect();
+                            
+                            uploadedCount++;
+                            if (uploadedCount === files.length) {
+                                document.getElementById('loadingOverlay').classList.remove('active');
+                                input.value = '';
+                                checkCanPreview();
+                            }
+                        } else {
+                            uploadedCount++;
+                            if (uploadedCount === files.length) {
+                                document.getElementById('loadingOverlay').classList.remove('active');
+                            }
+                            alert('上传失败: ' + data.error);
+                        }
+                    })
+                    .catch(err => {
+                        uploadedCount++;
+                        if (uploadedCount === files.length) {
+                            document.getElementById('loadingOverlay').classList.remove('active');
+                        }
+                        alert('上传出错: ' + err);
+                    });
+                }, index * 200);
+            });
+        }
+
+        function addFileCard(fileId, data) {
+            const uploadOrder = data.upload_order || Object.keys(fileData).length;
+            console.log('addFileCard - fileId:', fileId, 'data:', data, 'uploadOrder:', uploadOrder);
+            const idx = uploadOrder - 1;
+            const icon = fileIcons[idx % fileIcons.length];
+            const color = fileColors[idx % fileColors.length];
+            
+            const cardHtml = `
+                <div class="file-card has-file" id="fileCard_${fileId}" style="border-color: ${color.border}; background: ${color.bg}; order: ${uploadOrder};">
+                    <h3>${icon} 表格 ${uploadOrder}</h3>
+                    <div class="upload-area" id="uploadArea_${fileId}" style="display: none;">
+                        <input type="file" accept=".csv,.xlsx,.xls">
+                    </div>
+                    <div class="file-info-box" id="fileInfo_${fileId}" style="display: flex;">
+                        <span class="file-name" id="fileName_${fileId}">${data.filename}</span>
+                        <button type="button" class="btn-preview" onclick="previewFile('${fileId}')">👁 预览</button>
+                        <button type="button" class="btn-remove" onclick="removeFile('${fileId}')">×</button>
+                    </div>
+                    <div class="stats-bar" id="stats_${fileId}" style="display: flex;">
+                        <span id="rows_${fileId}">${data.row_count}</span> 行 | <span id="cols_${fileId}">${data.columns.length}</span> 列
+                    </div>
+                </div>
+            `;
+            
+            const container = document.getElementById('filesGrid');
+            const addCard = document.querySelector('.add-file-card');
+            container.insertBefore(createElementFromHTML(cardHtml), addCard);
+        }
+
+        function createElementFromHTML(htmlString) {
+            const div = document.createElement('div');
+            div.innerHTML = htmlString.trim();
+            return div.firstChild;
+        }
+
+        function addJoinColumnSelect(fileId, columns) {
+            const fileInfo = fileData[fileId];
+            const idx = fileInfo?.upload_order || Object.keys(fileData).length;
+            const rowsContainer = document.getElementById('joinColumnsRows');
+            
+            const rowHtml = `
+                <div class="form-group" id="joinColRow_${fileId}">
+                    <label>表格 ${idx} 连接列</label>
+                    <select id="joinCol_${fileId}" class="join-col">
+                        <option value="">请选择连接列</option>
+                        ${columns.map(col => `<option value="${col}">${col}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            
+            rowsContainer.insertAdjacentHTML('beforeend', rowHtml);
+        }
+
+        function updateFormatColumnSelects() {
+            const cols = mergePreviewData ? mergePreviewData.columns : [];
+            
+            document.querySelectorAll('.format-col').forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">选择字段</option>';
+                cols.forEach(col => {
+                    select.innerHTML += `<option value="${col}">${col}</option>`;
+                });
+                if (cols.includes(currentValue)) {
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function addFormatRule() {
+            const container = document.getElementById('formatRulesContainer');
+            
+            const rowHtml = `
+                <div class="format-rule-row">
+                    <select class="format-col" placeholder="选择字段">
+                        <option value="">选择字段</option>
+                    </select>
+                    <select class="format-type" onchange="handleFormatTypeChange(this)">
+                        <option value="">选择处理类型</option>
+                        <option value="date">日期格式化</option>
+                        <option value="decimal">小数精度</option>
+                        <option value="trim">去除空格</option>
+                    </select>
+                    <div class="format-options" style="display: none;">
+                        <select class="date-format-select" style="display: none;" onchange="handleFormatOptionChange()">
+                            <option value="%Y-%m-%d %H:%M:%S">2024-10-01 18:43:01（完整时间）</option>
+                            <option value="%Y-%m-%d">2024-10-01（年-月-日）</option>
+                            <option value="%Y/%m/%d">2024/10/01（年/月/日）</option>
+                            <option value="%Y.%m.%d">2024.10.01（年.月.日）</option>
+                            <option value="%Y年%m月%d日">2024年10月01日（中文格式）</option>
+                            <option value="%Y年%m月%d日 %H时%M分%S秒">2024年10月01日 18时43分01秒（完整中文）</option>
+                            <option value="%d/%m/%Y">01/10/2024（日/月/年）</option>
+                            <option value="%m/%d/%Y">10/01/2024（月/日/年）</option>
+                            <option value="%Y%m%d">20241001（纯数字）</option>
+                            <option value="%Y%m%d%H%M%S">20241001184301（时间戳）</option>
+                        </select>
+                        <input type="number" class="decimal-precision" min="0" max="10" placeholder="精度(0-10)" style="display: none;" onchange="handleFormatOptionChange()">
+                    </div>
+                    <button type="button" class="btn-remove-format" onclick="removeFormatRule(this)">×</button>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', rowHtml);
+            updateFormatColumnSelects();
+        }
+
+        function removeFormatRule(btn) {
+            const container = document.getElementById('formatRulesContainer');
+            const rows = container.querySelectorAll('.format-rule-row');
+            if (rows.length > 1) {
+                btn.parentElement.remove();
+            }
+        }
+
+        function handleFormatTypeChange(select) {
+            const row = select.parentElement;
+            const optionsDiv = row.querySelector('.format-options');
+            const dateSelect = row.querySelector('.date-format-select');
+            const decimalInput = row.querySelector('.decimal-precision');
+            const removeBtn = row.querySelector('.btn-remove-format');
+            
+            optionsDiv.style.display = select.value ? 'block' : 'none';
+            dateSelect.style.display = select.value === 'date' ? 'block' : 'none';
+            decimalInput.style.display = select.value === 'decimal' ? 'block' : 'none';
+            removeBtn.style.display = select.value ? 'block' : 'none';
+            
+            schedulePreviewUpdate();
+        }
+
+        function handleFormatOptionChange() {
+            schedulePreviewUpdate();
+        }
+
+        function schedulePreviewUpdate() {
+            if (!mergePreviewData) return;
+            
+            const previewSection = document.getElementById('previewSection');
+            if (!previewSection || previewSection.style.display === 'none') return;
+            
+            clearTimeout(formatChangeTimeout);
+            formatChangeTimeout = setTimeout(() => {
+                updatePreviewWithFormatRules();
+            }, 500);
+        }
+
+        function formatDate(value, formatStr) {
+            if (!value) return value;
+            
+            try {
+                const date = new Date(value);
+                if (isNaN(date.getTime())) {
+                    return value;
+                }
+                
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                const seconds = String(date.getSeconds()).padStart(2, '0');
+                
+                let result = formatStr;
+                result = result.replace(/%Y/g, year);
+                result = result.replace(/%m/g, month);
+                result = result.replace(/%d/g, day);
+                result = result.replace(/%H/g, hours);
+                result = result.replace(/%M/g, minutes);
+                result = result.replace(/%S/g, seconds);
+                
+                return result;
+            } catch {
+                return value;
+            }
+        }
+
+        function formatDecimal(value, precision) {
+            if (value === null || value === undefined) return value;
+            
+            const num = parseFloat(value);
+            if (isNaN(num)) return value;
+            
+            return num.toFixed(precision);
+        }
+
+        function trimString(value) {
+            if (typeof value === 'string') {
+                return value.trim();
+            }
+            return value;
+        }
+
+        function updatePreviewWithFormatRules() {
+            const formatRules = getFormatRules();
+            if (formatRules.length === 0) {
+                updatePreviewTable(mergePreviewData);
+                return;
+            }
+            
+            const formattedData = {
+                ...mergePreviewData,
+                preview: mergePreviewData.preview.map(row => {
+                    const newRow = { ...row };
+                    formatRules.forEach(rule => {
+                        const column = rule.column;
+                        if (newRow[column] !== undefined) {
+                            switch (rule.type) {
+                                case 'date':
+                                    newRow[column] = formatDate(newRow[column], rule.date_format || '%Y-%m-%d %H:%M:%S');
+                                    break;
+                                case 'decimal':
+                                    newRow[column] = formatDecimal(newRow[column], rule.precision || 2);
+                                    break;
+                                case 'trim':
+                                    newRow[column] = trimString(newRow[column]);
+                                    break;
+                            }
+                        }
+                    });
+                    return newRow;
+                })
+            };
+            
+            updatePreviewTable(formattedData);
+        }
+
+        function getFormatRules() {
+            const rules = [];
+            document.querySelectorAll('.format-rule-row').forEach(row => {
+                const column = row.querySelector('.format-col').value;
+                const type = row.querySelector('.format-type').value;
+                
+                if (column && type) {
+                    const rule = { column, type };
+                    
+                    if (type === 'date') {
+                        rule.date_format = row.querySelector('.date-format-select').value || '%Y-%m-%d %H:%M:%S';
+                    } else if (type === 'decimal') {
+                        rule.precision = parseInt(row.querySelector('.decimal-precision').value) || 2;
+                    }
+                    
+                    rules.push(rule);
+                }
+            });
+            return rules;
+        }
+
+        function updateAlignColumnSelects() {
+            const allCols = Object.values(allColumns).flat();
+            const uniqueCols = [...new Set(allCols)];
+            
+            document.querySelectorAll('.align-col1, .align-col2').forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">选择字段</option>';
+                uniqueCols.forEach(col => {
+                    select.innerHTML += `<option value="${col}">${col}</option>`;
+                });
+                if (uniqueCols.includes(currentValue)) {
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function removeFile(fileId) {
+            const formData = new FormData();
+            formData.append('action', 'remove_file');
+            formData.append('file_id', fileId);
+            
+            fetch('/merge', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                delete fileData[fileId];
+                delete allColumns[fileId];
+                
+                document.getElementById('fileCard_' + fileId)?.remove();
+                document.getElementById('joinColRow_' + fileId)?.remove();
+                
+                updateAlignColumnSelects();
+                updateTimeColumnSelect();
+                checkCanPreview();
+                
+                document.getElementById('previewSection').classList.remove('active');
+                document.getElementById('exportBtn').disabled = true;
+            })
+            .catch(err => {
+                alert('删除失败: ' + err);
+            });
+        }
+
+        function checkCanPreview() {
+            const fileCount = Object.keys(fileData).length;
+            const canPreview = fileCount >= 2;
+            document.getElementById('previewBtn').disabled = !canPreview;
+            
+            if (!canPreview) {
+                document.getElementById('previewSection').classList.remove('active');
+                document.getElementById('exportBtn').disabled = true;
+            }
+        }
+
+        function previewFile(fileId) {
+            const data = fileData[fileId];
+            if (!data) return;
+
+            document.getElementById('modalTitle').textContent = '文件预览 - ' + data.filename;
+            document.getElementById('modalRows').textContent = data.row_count;
+            document.getElementById('modalCols').textContent = data.columns.length;
+            
+            const thead = document.getElementById('modalHead');
+            const tbody = document.getElementById('modalBody');
+            
+            thead.innerHTML = '<tr>' + data.columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+            tbody.innerHTML = data.preview.map(row => 
+                '<tr>' + data.columns.map(c => `<td title="${row[c] ?? ''}">${row[c] ?? ''}</td>`).join('') + '</tr>'
+            ).join('');
+            
+            document.getElementById('filePreviewModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('filePreviewModal').classList.remove('active');
+        }
+
+        function getJoinColumns() {
+            const joinColumns = {};
+            document.querySelectorAll('.join-col').forEach(select => {
+                const fileId = select.id.replace('joinCol_', '');
+                joinColumns[fileId] = select.value;
+            });
+            return joinColumns;
+        }
+
+        function checkJoinColumnsValid() {
+            const joinColumns = getJoinColumns();
+            const fileIds = Object.keys(fileData);
+            
+            for (const fileId of fileIds) {
+                if (!joinColumns[fileId]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function generateMergePreview() {
+            if (currentMergeMode === 'join') {
+                if (!checkJoinColumnsValid()) {
+                    alert('请为所有文件指定连接列');
+                    return;
+                }
+            }
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            const formData = new FormData();
+            formData.append('action', 'merge_preview');
+            formData.append('merge_mode', currentMergeMode);
+
+            if (currentMergeMode === 'join') {
+                const joinColumns = getJoinColumns();
+                const joinType = document.getElementById('joinType').value;
+                formData.append('join_columns', JSON.stringify(joinColumns));
+                formData.append('join_type', joinType);
+            } else {
+                const sortColumn = document.getElementById('timeColumn').value;
+                const sortOrder = document.getElementById('timeOrder').value;
+                const isTimeColumn = document.getElementById('isTimeColumn').value === 'true';
+                formData.append('time_column', sortColumn);
+                formData.append('time_order', sortOrder);
+                formData.append('is_time_column', isTimeColumn);
+                const formatRules = getFormatRules();
+                formData.append('format_rules', JSON.stringify(formatRules));
+            }
+
+            fetch('/merge', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('loadingOverlay').classList.remove('active');
+
+                if (data.error) {
+                    alert('预览失败: ' + data.error);
+                    return;
+                }
+
+                mergePreviewData = data;
+                allColumns = data.all_columns || allColumns;
+
+                updatePreviewTable(data);
+                updateFieldSelector(data);
+                updateFormatColumnSelects();
+
+                document.getElementById('previewSection').classList.add('active');
+                document.getElementById('exportBtn').disabled = false;
+
+                document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+            })
+            .catch(err => {
+                document.getElementById('loadingOverlay').classList.remove('active');
+                alert('预览出错: ' + err);
+            });
+        }
+
+        function updatePreviewTable(data) {
+            document.getElementById('previewRows').textContent = data.row_count;
+            document.getElementById('previewCols').textContent = data.columns.length;
+
+            const selectedFields = getSelectedFields();
+            const displayColumns = selectedFields.length > 0 
+                ? selectedFields.filter(f => data.columns.includes(f))
+                : data.columns;
+
+            const thead = document.getElementById('previewHead');
+            const tbody = document.getElementById('previewBody');
+
+            thead.innerHTML = '<tr>' + displayColumns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+            tbody.innerHTML = data.preview.map(row => 
+                '<tr>' + displayColumns.map(c => `<td title="${row[c] ?? ''}">${row[c] ?? ''}</td>`).join('') + '</tr>'
+            ).join('');
+        }
+
+        function updateFieldSelector(data) {
+            const container = document.getElementById('fieldsContainer');
+            container.innerHTML = '';
+
+            if (currentMergeMode === 'concatenate') {
+                const uniqueCols = [...new Set(data.columns)];
+                
+                const fieldGroup = `
+                    <div class="field-group" style="border-color: var(--forest-light);">
+                        <h4 style="display: flex; align-items: center; gap: 8px;">
+                            <span>📋</span> 拼接后字段
+                        </h4>
+                        <div class="field-grid">
+                            ${uniqueCols.map(col => {
+                                return `
+                                    <div class="field-item selected" onclick="toggleField(this)" data-merged="${col}">
+                                        <input type="checkbox" checked onchange="handleFieldToggle(this)">
+                                        <label>${col}</label>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                container.insertAdjacentHTML('beforeend', fieldGroup);
+            } else {
+                const fileIds = Object.keys(fileData).sort((a, b) => {
+                    const orderA = fileData[a]?.upload_order || 999;
+                    const orderB = fileData[b]?.upload_order || 999;
+                    return orderA - orderB;
+                });
+                
+                fileIds.forEach((fileId) => {
+                    const fileInfo = fileData[fileId];
+                    if (!fileInfo) return;
+                    
+                    const uploadOrder = fileInfo.upload_order || Object.keys(fileData).indexOf(fileId) + 1;
+                    const idx = uploadOrder - 1;
+                    const displayNum = uploadOrder;
+                    const icon = fileIcons[idx % fileIcons.length];
+                    const color = fileColors[idx % fileColors.length];
+                    const cols = data.all_columns?.[fileId] || fileInfo.columns;
+
+                    const fieldGroup = `
+                        <div class="field-group" id="fieldGroup_${fileId}" style="border-color: ${color.border};">
+                            <h4 style="display: flex; align-items: center; gap: 8px;">
+                                <span>${icon}</span> 表格${displayNum}: ${fileInfo.filename}
+                            </h4>
+                            <div class="field-grid" id="fieldGrid_${fileId}">
+                                ${cols.map(col => {
+                                    let mergedCol = data.columns.find(c => c === col) || col;
+                                    return `
+                                        <div class="field-item selected" onclick="toggleField(this)" data-file="${fileId}" data-original="${col}" data-merged="${mergedCol}">
+                                            <input type="checkbox" checked onchange="handleFieldToggle(this)">
+                                            <label>${col}</label>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.insertAdjacentHTML('beforeend', fieldGroup);
+                });
+            }
+        }
+
+        function handleFieldToggle(checkbox) {
+            const element = checkbox.parentElement;
+            element.classList.toggle('selected', checkbox.checked);
+            
+            if (mergePreviewData) {
+                clearTimeout(realtimeUpdateTimeout);
+                realtimeUpdateTimeout = setTimeout(() => {
+                    updatePreviewWithFormatRules();
+                }, 300);
+            }
+        }
+
+        function toggleField(element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            handleFieldToggle(checkbox);
+        }
+
+        function getSelectedFields() {
+            const selectedFields = [...new Set(
+                Array.from(document.querySelectorAll('.field-item.selected input[type="checkbox"]'))
+                    .map(cb => cb.parentElement.dataset.merged)
+                    .filter(Boolean)
+            )];
+            return selectedFields;
+        }
+
+        function exportResult() {
+            if (!mergePreviewData) {
+                alert('请先生成预览');
+                return;
+            }
+
+            const modal = document.createElement('div');
+            modal.className = 'export-modal';
+            modal.innerHTML = `
+                <div class="export-modal-overlay" onclick="closeExportModal()"></div>
+                <div class="export-modal-content">
+                    <h3>📥 选择导出格式</h3>
+                    <p>请选择导出文件的格式：</p>
+                    <div class="export-options">
+                        <button type="button" class="export-option" onclick="doExport('xlsx')">
+                            <span class="export-icon">📊</span>
+                            <span class="export-label">导出为 XLSX 格式</span>
+                        </button>
+                        <button type="button" class="export-option" onclick="doExport('csv')">
+                            <span class="export-icon">📝</span>
+                            <span class="export-label">导出为 CSV 格式</span>
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="closeExportModal()" style="margin-top: 15px;">
+                        取消
+                    </button>
+                </div>
+            `;
+            modal.id = 'exportModal';
+            document.body.appendChild(modal);
+            modal.classList.add('active');
+        }
+
+        function closeExportModal() {
+            const modal = document.getElementById('exportModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function doExport(format) {
+            closeExportModal();
+            
+            const selectedFields = getSelectedFields();
+            const formatRules = getFormatRules();
+
+            const formData = new FormData();
+            formData.append('action', 'export');
+            formData.append('selected_fields', JSON.stringify(selectedFields));
+            formData.append('format_rules', JSON.stringify(formatRules));
+            formData.append('output_format', format);
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            fetch('/merge', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => {
+                document.getElementById('loadingOverlay').classList.remove('active');
+                
+                if (r.headers.get('Content-Type')?.includes('application/json')) {
+                    return r.json().then(err => { throw new Error(err.error || '导出失败'); });
+                }
+                return r.blob();
+            })
+            .then(blob => {
+                if (blob instanceof Blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `merged_result.${format}`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+            })
+            .catch(err => {
+                alert('导出出错: ' + err);
+            });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        class LeafParticle {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * this.canvas.width;
+                this.y = -50 - Math.random() * 200;
+                this.size = 15 + Math.random() * 25;
+                this.type = Math.floor(Math.random() * 5);
+                this.speedY = 0.5 + Math.random() * 1.5;
+                this.speedX = (Math.random() - 0.5) * 0.8;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.03;
+                this.wobbleSpeed = 0.5 + Math.random() * 1;
+                this.wobbleOffset = Math.random() * Math.PI * 2;
+                this.opacity = 0.3 + Math.random() * 0.5;
+                this.time = Math.random() * 100;
+                this.color = this.getRandomColor();
+            }
+
+            getRandomColor() {
+                const colors = [
+                    { r: 34, g: 139, b: 34 },
+                    { r: 85, g: 107, b: 47 },
+                    { r: 139, g: 119, b: 101 },
+                    { r: 218, g: 165, b: 32 },
+                    { r: 244, g: 164, b: 96 },
+                    { r: 205, g: 92, b: 92 },
+                    { r: 210, g: 180, b: 140 },
+                    { r: 144, g: 238, b: 144 },
+                ];
+                const base = colors[Math.floor(Math.random() * colors.length)];
+                const variation = (Math.random() - 0.5) * 30;
+                return {
+                    r: Math.max(20, Math.min(255, base.r + variation)),
+                    g: Math.max(20, Math.min(255, base.g + variation)),
+                    b: Math.max(20, Math.min(255, base.b + variation))
+                };
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, ${this.opacity})`;
+                ctx.strokeStyle = `rgba(${this.color.r - 30}, ${this.color.g - 30}, ${this.color.b - 30}, ${this.opacity})`;
+                ctx.lineWidth = 1;
+
+                switch (this.type) {
+                    case 0: this.drawMapleLeaf(ctx); break;
+                    case 1: this.drawOakLeaf(ctx); break;
+                    case 2: this.drawWillowLeaf(ctx); break;
+                    case 3: this.drawBirchLeaf(ctx); break;
+                    case 4: this.drawSimpleLeaf(ctx); break;
+                }
+                ctx.restore();
+            }
+
+            drawMapleLeaf(ctx) {
+                const s = this.size / 10;
+                ctx.beginPath();
+                ctx.moveTo(0, -5 * s);
+                ctx.quadraticCurveTo(2 * s, -8 * s, 4 * s, -5 * s);
+                ctx.quadraticCurveTo(7 * s, -4 * s, 6 * s, -1 * s);
+                ctx.quadraticCurveTo(8 * s, 1 * s, 5 * s, 2 * s);
+                ctx.quadraticCurveTo(4 * s, 4 * s, 3 * s, 2 * s);
+                ctx.quadraticCurveTo(2 * s, 3 * s, 0, 5 * s);
+                ctx.quadraticCurveTo(-2 * s, 3 * s, -3 * s, 2 * s);
+                ctx.quadraticCurveTo(-4 * s, 4 * s, -5 * s, 2 * s);
+                ctx.quadraticCurveTo(-8 * s, 1 * s, -6 * s, -1 * s);
+                ctx.quadraticCurveTo(-7 * s, -4 * s, -4 * s, -5 * s);
+                ctx.quadraticCurveTo(-2 * s, -8 * s, 0, -5 * s);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+            }
+
+            drawOakLeaf(ctx) {
+                const s = this.size / 12;
+                ctx.beginPath();
+                ctx.moveTo(0, -6 * s);
+                ctx.quadraticCurveTo(3 * s, -8 * s, 5 * s, -6 * s);
+                ctx.lineTo(6 * s, -4 * s);
+                ctx.quadraticCurveTo(5 * s, -2 * s, 6 * s, 0);
+                ctx.lineTo(5 * s, 2 * s);
+                ctx.quadraticCurveTo(4 * s, 1 * s, 3 * s, 3 * s);
+                ctx.lineTo(0, 6 * s);
+                ctx.lineTo(-3 * s, 3 * s);
+                ctx.quadraticCurveTo(-4 * s, 1 * s, -5 * s, 2 * s);
+                ctx.lineTo(-6 * s, 0);
+                ctx.quadraticCurveTo(-5 * s, -2 * s, -6 * s, -4 * s);
+                ctx.lineTo(-5 * s, -6 * s);
+                ctx.quadraticCurveTo(-3 * s, -8 * s, 0, -6 * s);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+            }
+
+            drawWillowLeaf(ctx) {
+                const s = this.size / 10;
+                ctx.beginPath();
+                ctx.moveTo(0, -5 * s);
+                ctx.bezierCurveTo(2 * s, -4 * s, 3 * s, -2 * s, 2 * s, 0);
+                ctx.bezierCurveTo(3 * s, 2 * s, 2 * s, 4 * s, 0, 5 * s);
+                ctx.bezierCurveTo(-2 * s, 4 * s, -3 * s, 2 * s, -2 * s, 0);
+                ctx.bezierCurveTo(-3 * s, -2 * s, -2 * s, -4 * s, 0, -5 * s);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+            }
+
+            drawBirchLeaf(ctx) {
+                const s = this.size / 8;
+                ctx.beginPath();
+                ctx.moveTo(0, -4 * s);
+                ctx.quadraticCurveTo(3 * s, -3 * s, 3 * s, 0);
+                ctx.quadraticCurveTo(3 * s, 3 * s, 0, 4 * s);
+                ctx.quadraticCurveTo(-3 * s, 3 * s, -3 * s, 0);
+                ctx.quadraticCurveTo(-3 * s, -3 * s, 0, -4 * s);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, -3 * s); ctx.lineTo(0, 3 * s); ctx.stroke();
+            }
+
+            drawSimpleLeaf(ctx) {
+                const s = this.size / 8;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 2 * s, 4 * s, 0, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+            }
+
+            update(deltaTime) {
+                this.time += deltaTime * 0.001;
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.time * this.wobbleSpeed + this.wobbleOffset) * 0.5;
+                this.rotation += this.rotationSpeed;
+                if (this.y > this.canvas.height + 100 || this.x < -100 || this.x > this.canvas.width + 100) {
+                    this.reset();
+                }
+            }
+        }
+
+        class LeafAnimation {
+            constructor() {
+                this.canvas = document.getElementById('leaf-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.leaves = [];
+                this.isPlaying = true;
+                this.lastTime = 0;
+                this.animationId = null;
+                this.init();
+                this.setupControls();
+            }
+
+            init() {
+                this.resize();
+                this.createLeaves();
+                window.addEventListener('resize', () => this.resize());
+                this.animate();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createLeaves() {
+                const leafCount = Math.floor((this.canvas.width * this.canvas.height) / 18000);
+                const minLeaves = 6;
+                const maxLeaves = 20;
+                const count = Math.min(maxLeaves, Math.max(minLeaves, leafCount));
+                while (this.leaves.length < count) this.leaves.push(new LeafParticle(this.canvas));
+                while (this.leaves.length > count) this.leaves.pop();
+            }
+
+            animate(currentTime = 0) {
+                const deltaTime = currentTime - this.lastTime;
+                this.lastTime = currentTime;
+                if (this.isPlaying) {
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    this.leaves.forEach(leaf => { leaf.update(deltaTime); leaf.draw(this.ctx); });
+                }
+                this.animationId = requestAnimationFrame((time) => this.animate(time));
+            }
+
+            toggle() { this.isPlaying = !this.isPlaying; }
+
+            setupControls() {
+                const toggleBtn = document.getElementById('leaf-toggle');
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', () => {
+                        this.toggle();
+                        toggleBtn.textContent = this.isPlaying ? '🍂' : '⏸️';
+                        toggleBtn.title = this.isPlaying ? '暂停落叶动画' : '继续落叶动画';
+                    });
+                }
+            }
+
+            destroy() {
+                if (this.animationId) cancelAnimationFrame(this.animationId);
+                window.removeEventListener('resize', this.resize);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { new LeafAnimation(); });
+        
+        (function() {
+            var trigger = document.getElementById('secret-h1');
+            var menu = document.getElementById('secret-menu');
+            var isMenuOpen = false;
+            var hasShownConfetti = false;
+            
+            function showToast(message, isPrivacy) {
+                var existingToast = document.querySelector('.toast-notification');
+                if (existingToast) existingToast.remove();
+                
+                var toast = document.createElement('div');
+                toast.className = 'toast-notification' + (isPrivacy ? ' privacy' : '');
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                setTimeout(function() {
+                    toast.style.animation = 'toast-out 0.3s ease-out forwards';
+                    setTimeout(function() { toast.remove(); }, 300);
+                }, 2500);
+            }
+            
+            function showConfetti() {
+                var container = document.createElement('div');
+                container.className = 'confetti-container';
+                document.body.appendChild(container);
+                
+                var colors = ['#ff6b6b', '#4a7c59', '#f4a460', '#ffa726', '#8fbc8f', '#ff7043'];
+                
+                for (var i = 0; i < 50; i++) {
+                    (function(index) {
+                        setTimeout(function() {
+                            var confetti = document.createElement('div');
+                            confetti.className = 'confetti';
+                            confetti.style.left = Math.random() * 100 + '%';
+                            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                            confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                            confetti.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+                            container.appendChild(confetti);
+                        }, index * 30);
+                    })(i);
+                }
+                
+                setTimeout(function() { container.remove(); }, 4000);
+            }
+            
+            function fetchCurrentMode(callback) {
+                fetch('/get_privacy_mode')
+                    .then(function(response) { return response.json(); })
+                    .then(function(data) { callback(data.privacy_mode); })
+                    .catch(function() { callback(false); });
+            }
+            
+            if (trigger && menu) {
+                trigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    isMenuOpen = !isMenuOpen;
+                    menu.style.display = isMenuOpen ? 'block' : 'none';
+                    
+                    if (isMenuOpen && !hasShownConfetti) {
+                        hasShownConfetti = true;
+                        showConfetti();
+                    }
+                });
+                
+                document.addEventListener('click', function(e) {
+                    if (isMenuOpen && !menu.contains(e.target) && e.target !== trigger) {
+                        menu.style.display = 'none';
+                        isMenuOpen = false;
+                    }
+                });
+                
+                document.getElementById('secret-default').addEventListener('click', function() {
+                    fetchCurrentMode(function(currentPrivacy) {
+                        if (currentPrivacy) {
+                            fetch('/set_privacy_mode', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ enabled: false })
+                            }).then(function() {
+                                showToast('已切换到默认版，开始享用吧', false);
+                            });
+                        } else {
+                            showToast('已经是默认版了，开始享用吧', false);
+                        }
+                    });
+                    menu.style.display = 'none';
+                    isMenuOpen = false;
+                });
+                
+                document.getElementById('secret-privacy').addEventListener('click', function() {
+                    fetchCurrentMode(function(currentPrivacy) {
+                        if (!currentPrivacy) {
+                            fetch('/set_privacy_mode', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ enabled: true })
+                            }).then(function() {
+                                fetch('/cleanup_all_files', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' }
+                                }).then(function() {
+                                    showToast('已切换到隐私版，开始享用吧', true);
+                                });
+                            });
+                        } else {
+                            showToast('已经是隐私版了，开始享用吧', true);
+                        }
+                    });
+                    menu.style.display = 'none';
+                    isMenuOpen = false;
+                });
+            }
+        })();
+        
+        setInterval(() => {
+            fetch('/heartbeat', { method: 'POST' }).catch(() => {});
+        }, 5000);
+    </script>
+</body>
+</html>
